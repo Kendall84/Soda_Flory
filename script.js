@@ -29,7 +29,9 @@ const CONFIG = {
   // Enlace de Google Maps de la soda (pegalo entre las comillas).
   // Ejemplo: "https://maps.app.goo.gl/xxxxxxxx"
   enlaceGoogleMaps: "https://maps.app.goo.gl/ZBywp7JGUyHCi57MA?g_st=ic",
-  direccionTexto: ""   // opcional: dirección escrita para mostrar debajo del mapa
+  direccionTexto: "",  // opcional: dirección escrita para mostrar debajo del mapa
+  // Tema y decoración navideña (nieve, trineo, luces). En enero poné  false  y vuelve el menú normal.
+  temaNavideno: true
 };
 
 
@@ -362,6 +364,80 @@ function activarNavegacionActiva() {
   secciones.forEach(function (sec) { observador.observe(sec); });
 }
 
+
+// ---- Tema navideño (se controla con CONFIG.temaNavideno) ----
+function reno(x, y, nariz) {
+  return '<g transform="translate(' + x + ',' + y + ')">' +
+    '<g stroke="#6b4423" stroke-width="4" stroke-linecap="round"><line x1="10" y1="36" x2="2" y2="56"/><line x1="18" y1="38" x2="16" y2="58"/><line x1="34" y1="38" x2="42" y2="56"/><line x1="40" y1="36" x2="52" y2="52"/></g>' +
+    '<ellipse cx="26" cy="30" rx="24" ry="12" fill="#8b5a2b"/>' +
+    '<path d="M42 24 L56 6 L64 12 L52 34 Z" fill="#8b5a2b"/>' +
+    '<ellipse cx="62" cy="10" rx="10" ry="7.5" fill="#9a6a38"/>' +
+    '<circle cx="66" cy="8" r="1.6" fill="#1a1a1a"/>' +
+    '<circle cx="72" cy="11" r="3.6" fill="' + (nariz ? '#e0242b' : '#3a2a1a') + '"/>' +
+    '<path d="M58 3 L54 -8 M54 -8 L48 -6 M54 -8 L56 -15 M64 2 L66 -9 M66 -9 L72 -8 M66 -9 L64 -16" stroke="#d9b26f" stroke-width="2.5" fill="none" stroke-linecap="round"/>' +
+  '</g>';
+}
+
+function crearTrineo() {
+  return '<svg viewBox="0 0 275 105" aria-hidden="true" focusable="false">' +
+    '<path d="M104 70 L125 60 M180 60 L200 54" stroke="#e8b84a" stroke-width="2" fill="none"/>' +
+    '<path d="M2 96 Q50 102 108 94 Q122 92 118 80" stroke="#e8b84a" stroke-width="4" fill="none" stroke-linecap="round"/>' +
+    '<path d="M8 56 L100 56 Q106 80 90 88 L30 88 Q10 86 8 56 Z" fill="#c0182f"/>' +
+    '<path d="M8 56 L100 56" stroke="#e8b84a" stroke-width="4"/>' +
+    '<circle cx="84" cy="46" r="15" fill="#7a4a1d"/><path d="M78 34 Q84 28 90 34" stroke="#e8b84a" stroke-width="3" fill="none"/>' +
+    '<rect x="44" y="40" width="26" height="18" rx="6" fill="#c0182f"/>' +
+    '<circle cx="57" cy="32" r="9" fill="#f5d0b0"/>' +
+    '<path d="M47 30 L57 8 L68 30 Z" fill="#c0182f"/><circle cx="57" cy="8" r="4" fill="#fff"/><rect x="47" y="28" width="21" height="5" rx="2.5" fill="#fff"/>' +
+    '<path d="M50 36 Q57 50 64 36 Z" fill="#fff"/>' +
+    reno(124, 36, false) + reno(196, 36, true) +
+  '</svg>';
+}
+
+function activarNavidad() {
+  if (!CONFIG.temaNavideno) return;
+  document.body.classList.add("navidad");
+
+  const capa = document.createElement("div");
+  capa.className = "navidad-deco";
+  capa.setAttribute("aria-hidden", "true");
+
+  const cantidad = window.innerWidth < 600 ? 26 : 44;
+  for (let i = 0; i < cantidad; i++) {
+    const copo = document.createElement("span");
+    const tam = 4 + Math.random() * 6;
+    copo.className = "copo";
+    copo.style.width = copo.style.height = tam.toFixed(1) + "px";
+    copo.style.left = (Math.random() * 100).toFixed(1) + "%";
+    copo.style.opacity = (0.55 + Math.random() * 0.4).toFixed(2);
+    copo.style.animationDuration = (9 + Math.random() * 9).toFixed(1) + "s";
+    copo.style.animationDelay = "-" + (Math.random() * 18).toFixed(1) + "s";
+    copo.style.setProperty("--deriva", ((Math.random() - 0.5) * 120).toFixed(0) + "px");
+    capa.appendChild(copo);
+  }
+
+  const trineo = document.createElement("div");
+  trineo.className = "navidad-trineo";
+  trineo.innerHTML = crearTrineo();
+  capa.appendChild(trineo);
+  document.body.appendChild(capa);
+
+  const encabezado = document.querySelector(".site-header");
+  if (encabezado) {
+    const luces = document.createElement("div");
+    luces.className = "navidad-luces";
+    luces.setAttribute("aria-hidden", "true");
+    encabezado.appendChild(luces);
+  }
+
+  const textoHero = document.querySelector(".hero-texto");
+  if (textoHero) {
+    const saludo = document.createElement("p");
+    saludo.className = "navidad-saludo";
+    saludo.textContent = "🎄 ¡Feliz Navidad!";
+    textoHero.insertBefore(saludo, textoHero.firstChild);
+  }
+}
+
 function iniciarPagina() {
   // Todos los botones de WhatsApp llevan directo al número configurado
   const enlace = construirEnlaceWhatsApp(CONFIG.mensajeGeneral);
@@ -375,6 +451,7 @@ function iniciarPagina() {
   dibujarMiercoles();
   dibujarUbicacion();
   dibujarHorario();
+  activarNavidad();
   activarNavegacionActiva();
 
   // "Inicio" y el logo llevan directo arriba del todo (sin deslizar poco a poco).

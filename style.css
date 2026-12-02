@@ -317,9 +317,8 @@ img { max-width: 100%; display: block; }
 
 /* ==========================================================
    TEMA NAVIDEÑO
-   Para activarlo:    <body class="navidad">   (en index.html)
-   Para desactivarlo: <body>                   (vuelve el estilo normal)
-   Solo cambia colores y decoración; el resto de la página no se toca.
+   Se activa o desactiva desde script.js:  CONFIG.temaNavideno  (true / false)
+   Solo cambia colores y decoración; el menú, las fotos y los botones no se tocan.
    ========================================================== */
 
 body.navidad {
@@ -350,7 +349,6 @@ body.navidad .hero {
 }
 
 
-body.navidad 
 /* Miércoles de mil: rojo profundo para que siga destacando entre verdes */
 body.navidad .section-miercoles {
   background: linear-gradient(180deg, #8c0d20, #b3122b);
@@ -571,3 +569,66 @@ body.navidad .site-footer { border-top: 5px dotted var(--amarillo); }
 .footer-horario { font-size: 0.9rem; display: grid; gap: 0.1rem; margin: 0.4rem 0; }
 .footer-horario-titulo { font-weight: 800; }
 @media (max-width: 480px) { .horario-fila { font-size: 0.95rem; } .horario-horas { margin-left: auto; } }
+
+/* ==========================================================
+   DECORACIÓN NAVIDEÑA (solo existe si CONFIG.temaNavideno = true)
+   Todo es decorativo: no recibe clics y no mueve el contenido.
+   ========================================================== */
+
+.navidad-deco { position: fixed; inset: 0; pointer-events: none; z-index: 45; overflow: hidden; }
+
+/* Nieve */
+.copo {
+  position: absolute; top: -14px; border-radius: 50%; background: #fff; opacity: 0.9;
+  box-shadow: 0 0 0 1px rgba(110, 150, 190, 0.35), 0 0 5px rgba(110, 150, 190, 0.55);
+  animation: nieve-cae linear infinite;
+}
+@keyframes nieve-cae {
+  0%   { transform: translate3d(0, 0, 0); }
+  50%  { transform: translate3d(var(--deriva), 55vh, 0); }
+  100% { transform: translate3d(calc(var(--deriva) * -0.6), 108vh, 0); }
+}
+
+/* Trineo de Santa cruzando la pantalla */
+.navidad-trineo {
+  position: absolute; top: 135px; left: 0; width: 240px;
+  transform: translateX(-320px);
+  animation: trineo-vuela 34s linear 3s infinite;
+}
+.navidad-trineo svg { display: block; width: 100%; height: auto; animation: trineo-sube-baja 1.7s ease-in-out infinite; }
+@keyframes trineo-vuela {
+  0%   { transform: translateX(-320px); }
+  32%  { transform: translateX(calc(100vw + 60px)); }
+  100% { transform: translateX(calc(100vw + 60px)); }
+}
+@keyframes trineo-sube-baja {
+  0%, 100% { transform: translateY(0) rotate(-1.5deg); }
+  50%      { transform: translateY(-9px) rotate(1.5deg); }
+}
+
+/* Luces que titilan debajo del encabezado */
+.navidad-luces { position: absolute; left: 0; right: 0; top: 100%; height: 18px; pointer-events: none; z-index: 1; }
+.navidad-luces::before, .navidad-luces::after { content: ""; position: absolute; inset: 0; background-repeat: repeat-x; background-size: 160px 18px; }
+.navidad-luces::before {
+  background-image:
+    radial-gradient(circle at 20px 10px, #ff3b4e 0 5px, transparent 6px),
+    radial-gradient(circle at 100px 10px, #2fd36b 0 5px, transparent 6px);
+  animation: luz-a 1.6s ease-in-out infinite;
+}
+.navidad-luces::after {
+  background-image:
+    radial-gradient(circle at 60px 10px, #ffd23f 0 5px, transparent 6px),
+    radial-gradient(circle at 140px 10px, #4aa3ff 0 5px, transparent 6px);
+  animation: luz-b 1.6s ease-in-out infinite;
+}
+@keyframes luz-a { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+@keyframes luz-b { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
+
+/* Saludo en la portada */
+.navidad-saludo {
+  display: inline-block; margin: 0 0 0.8rem; padding: 0.3rem 0.9rem; border-radius: 999px;
+  background: var(--amarillo); color: #1a1a1a; font-weight: 800; font-size: 0.95rem;
+}
+
+@media (prefers-reduced-motion: reduce) { .navidad-deco, .navidad-luces { display: none; } }
+@media (max-width: 560px) { .navidad-trineo { width: 170px; top: 120px; } }
